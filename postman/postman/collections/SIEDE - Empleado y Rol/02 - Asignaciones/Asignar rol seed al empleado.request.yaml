@@ -1,0 +1,17 @@
+$kind: http-request
+description: No requiere body. Devuelve 201 con el Empleado actualizado.
+url: "{{baseUrl}}/api/empleados/{{empleadoId}}/roles/{{rolSeedId}}"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const e = pm.response.json();
+      pm.test('Tiene el rol asignado', () => pm.expect(e.roles.some(r => r.rolId === Number(pm.environment.get('rolSeedId')))).to.be.true);
+    language: text/javascript
+order: 1000

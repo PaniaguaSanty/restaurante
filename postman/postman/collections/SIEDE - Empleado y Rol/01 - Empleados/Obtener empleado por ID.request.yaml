@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/empleados/{{empleadoId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      const e = pm.response.json();
+      pm.test('ID correcto', () => pm.expect(e.empleadoId).to.eql(Number(pm.environment.get('empleadoId'))));
+    language: text/javascript
+order: 3000

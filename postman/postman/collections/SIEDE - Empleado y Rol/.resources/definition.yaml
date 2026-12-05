@@ -1,0 +1,4 @@
+$kind: collection
+description: Pruebas de humo del dominio Empleado/Rol. Requiere la app en perfil dev (http://localhost:8080) y Docker con Postgres levantado. Ejecutar con el Collection Runner en orden (Run). El environment 'SIEDE - Local' debe estar activo.
+variables:
+  baseUrl: http://localhost:8080

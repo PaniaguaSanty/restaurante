@@ -1,0 +1,20 @@
+$kind: http-request
+description: Reusa el DNI del empleado anterior; debe devolver 409 Conflict.
+url: "{{baseUrl}}/api/empleados"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dni": "{{empleadoDni}}",
+      "nombreCompleto": "Otro Empleado",
+      "fechaIngreso": "2026-12-01",
+      "estado": "ACTIVO"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Status 409', () => pm.response.to.have.status(409));
+    language: text/javascript
+order: 5000

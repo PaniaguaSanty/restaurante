@@ -1,0 +1,15 @@
+$kind: http-request
+description: Verifica los roles sembrados por V3 y guarda el rolId del primero en {{rolSeedId}}.
+url: "{{baseUrl}}/api/roles"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      const roles = pm.response.json();
+      pm.test('Devuelve al menos 4 roles', () => pm.expect(roles).to.be.an('array').with.lengthOf.at.least(4));
+      const nombres = roles.map(r => r.nombre);
+      ['ADMIN', 'MOZO', 'COCINERO', 'CAJA'].forEach(n => pm.test('Existe rol ' + n, () => pm.expect(nombres).to.include(n)));
+      if (roles.length) { pm.environment.set('rolSeedId', roles[0].rolId); }
+    language: text/javascript
+order: 1000

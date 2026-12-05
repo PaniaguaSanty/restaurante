@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/empleados/{{empleadoCascadaId}}/roles/{{rolCascadaId}}"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: pm.test('Status 201', () => pm.response.to.have.status(201));
+    language: text/javascript
+order: 3000

@@ -1,0 +1,24 @@
+name: SIEDE - Local
+values:
+  - key: baseUrl
+    value: 'http://localhost:8080'
+  - key: rolSeedId
+    value: ''
+  - key: empleadoDni
+    value: ''
+  - key: empleadoId
+    value: ''
+  - key: rolNombre
+    value: ''
+  - key: rolNombreMin
+    value: ''
+  - key: rolTemporalId
+    value: ''
+  - key: cascadaDni
+    value: ''
+  - key: empleadoCascadaId
+    value: ''
+  - key: cascadaRolNombre
+    value: ''
+  - key: rolCascadaId
+    value: ''
