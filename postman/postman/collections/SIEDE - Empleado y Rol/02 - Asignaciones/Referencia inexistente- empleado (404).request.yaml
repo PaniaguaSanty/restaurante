@@ -1,0 +1,14 @@
+$kind: http-request
+name: "Referencia inexistente: empleado (404)"
+url: "{{baseUrl}}/api/empleados/999999999/roles/{{rolSeedId}}"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: pm.test('Status 404', () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 7000

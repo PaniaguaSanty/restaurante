@@ -1,0 +1,31 @@
+$kind: http-request
+description: Genera un DNI único por corrida y guarda {{empleadoId}}.
+url: "{{baseUrl}}/api/empleados"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dni": "{{empleadoDni}}",
+      "nombreCompleto": "Ana Gomez",
+      "fechaIngreso": "2026-12-01",
+      "estado": "ACTIVO",
+      "telefono": "1122334455"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.environment.set('empleadoDni', 'DNI' + Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const e = pm.response.json();
+      pm.environment.set('empleadoId', e.empleadoId);
+      pm.test('Guarda empleadoId', () => pm.expect(e.empleadoId).to.be.a('number'));
+      pm.test('DNI coincide', () => pm.expect(e.dni).to.eql(pm.environment.get('empleadoDni')));
+      pm.test('Sin roles', () => pm.expect(e.roles).to.be.an('array').that.is.empty);
+      pm.test('Estado ACTIVO', () => pm.expect(e.estado).to.eql('ACTIVO'));
+    language: text/javascript
+order: 1000

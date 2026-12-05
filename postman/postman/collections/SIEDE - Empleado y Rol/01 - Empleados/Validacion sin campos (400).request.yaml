@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/empleados"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: "{}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 400', () => pm.response.to.have.status(400));
+      const body = pm.response.json();
+      pm.test('Incluye errors', () => pm.expect(body.errors).to.be.an('array').that.is.not.empty);
+    language: text/javascript
+order: 6000

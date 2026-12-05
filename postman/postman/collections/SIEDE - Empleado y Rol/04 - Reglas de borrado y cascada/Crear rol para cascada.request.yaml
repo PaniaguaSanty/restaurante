@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/roles"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "{{cascadaRolNombre}}",
+      "descripcion": "Rol cascada"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.environment.set('cascadaRolNombre', 'CROL' + Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const r = pm.response.json();
+      pm.environment.set('rolCascadaId', r.rolId);
+    language: text/javascript
+order: 2000
