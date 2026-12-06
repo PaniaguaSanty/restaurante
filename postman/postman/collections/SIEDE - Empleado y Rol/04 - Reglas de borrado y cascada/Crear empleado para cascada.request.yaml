@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/empleados"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dni": "{{cascadaDni}}",
+      "nombreCompleto": "Empleado Cascada",
+      "fechaIngreso": "2026-12-02",
+      "estado": "INACTIVO",
+      "telefono": "5555555"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.environment.set('cascadaDni', 'CDNI' + Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const e = pm.response.json();
+      pm.environment.set('empleadoCascadaId', e.empleadoId);
+    language: text/javascript
+order: 1000

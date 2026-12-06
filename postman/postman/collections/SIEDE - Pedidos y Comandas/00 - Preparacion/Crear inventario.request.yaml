@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/inventarios"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"nombre":"PC-INV-{{pcRunId}}","descripcion":"Inventario Postman","ubicacion":"Postman"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const i = pm.response.json();
+      pm.collectionVariables.set('inventarioId', i.inventarioId);
+      pm.test('Guarda inventarioId', () => pm.expect(i.inventarioId).to.be.a('number'));
+    language: text/javascript
+order: 3000

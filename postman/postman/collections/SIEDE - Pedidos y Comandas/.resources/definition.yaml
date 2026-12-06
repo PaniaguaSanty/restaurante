@@ -1,0 +1,24 @@
+$kind: collection
+description: Coleccion de humo y regresion para Pedido/Comanda/Items. Requiere la app en perfil dev (http://localhost:8080) y Docker con Postgres levantado. Importar y ejecutar con el environment 'SIEDE - Local'. Correr en orden con Collection Runner.
+variables:
+  baseUrl: http://localhost:8080
+  pcRunId: ""
+  mozoRolId: ""
+  categoriaId: ""
+  inventarioId: ""
+  producto1Id: ""
+  producto2Id: ""
+  productoNoDisponibleId: ""
+  mesa1Id: ""
+  mesa2Id: ""
+  clienteId: ""
+  mozoId: ""
+  mozoInactivoId: ""
+  empleadoSinRolId: ""
+  pedidoId: ""
+  pedidoCerrarId: ""
+  pedidoCancelarId: ""
+  pedidoBloqueoId: ""
+  comandaId: ""
+  comandaEliminarId: ""
+  comandaBloqueoId: ""

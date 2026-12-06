@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos/{{pedidoId}}/comandas"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"empleadoId":{{mozoId}},"nota":"Sin cebolla","prioridad":0,"items":[{"productoId":{{producto1Id}},"cantidad":1}]}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const c = pm.response.json();
+      pm.collectionVariables.set('comandaId', c.comandaId);
+      pm.test('Pedido correcto', () => pm.expect(c.pedidoId).to.eql(Number(pm.collectionVariables.get('pedidoId'))));
+      pm.test('Mozo correcto', () => pm.expect(c.empleadoId).to.eql(Number(pm.collectionVariables.get('mozoId'))));
+      pm.test('Nota correcta', () => pm.expect(c.nota).to.eql('Sin cebolla'));
+      pm.test('Prioridad cero', () => pm.expect(c.prioridad).to.eql(0));
+      pm.test('Un item', () => pm.expect(c.items).to.be.an('array').with.lengthOf(1));
+      pm.test('Total 1000', () => pm.expect(Number(c.total)).to.eql(1000));
+      pm.test('Precio unitario 1000', () => pm.expect(Number(c.items[0].precioUnitario)).to.eql(1000));
+      pm.test('Subtotal 1000', () => pm.expect(Number(c.items[0].subtotal)).to.eql(1000));
+    language: text/javascript
+order: 1000

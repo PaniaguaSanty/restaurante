@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/mesas"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"capacidad":4,"numero":1,"ubicacion":"Postman"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const m = pm.response.json();
+      pm.collectionVariables.set('mesa1Id', m.mesaId);
+      pm.test('Guarda mesa1Id', () => pm.expect(m.mesaId).to.be.a('number'));
+    language: text/javascript
+order: 7000

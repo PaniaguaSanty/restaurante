@@ -1,0 +1,818 @@
+{
+  "info": {
+    "_postman_id": "b7f3a2c1-1111-4a2b-9c3d-000000000001",
+    "name": "SIEDE - Empleado y Rol",
+    "description": "Pruebas de humo del dominio Empleado/Rol. Requiere la app en perfil dev (http://localhost:8080) y Docker con Postgres levantado. Ejecutar con el Collection Runner en orden (Run). El environment 'SIEDE - Local' debe estar activo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Roles Seed",
+      "item": [
+        {
+          "name": "Listar roles (seed)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const roles = pm.response.json();",
+                  "pm.test('Devuelve al menos 4 roles', () => pm.expect(roles).to.be.an('array').with.lengthOf.at.least(4));",
+                  "const nombres = roles.map(r => r.nombre);",
+                  "['ADMIN', 'MOZO', 'COCINERO', 'CAJA'].forEach(n => pm.test('Existe rol ' + n, () => pm.expect(nombres).to.include(n)));",
+                  "if (roles.length) { pm.environment.set('rolSeedId', roles[0].rolId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "roles"]
+            },
+            "description": "Verifica los roles sembrados por V3 y guarda el rolId del primero en {{rolSeedId}}."
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Empleados",
+      "item": [
+        {
+          "name": "Crear empleado",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('empleadoDni', 'DNI' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const e = pm.response.json();",
+                  "pm.environment.set('empleadoId', e.empleadoId);",
+                  "pm.test('Guarda empleadoId', () => pm.expect(e.empleadoId).to.be.a('number'));",
+                  "pm.test('DNI coincide', () => pm.expect(e.dni).to.eql(pm.environment.get('empleadoDni')));",
+                  "pm.test('Sin roles', () => pm.expect(e.roles).to.be.an('array').that.is.empty);",
+                  "pm.test('Estado ACTIVO', () => pm.expect(e.estado).to.eql('ACTIVO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"{{empleadoDni}}\",\n  \"nombreCompleto\": \"Ana Gomez\",\n  \"fechaIngreso\": \"2026-12-01\",\n  \"estado\": \"ACTIVO\",\n  \"telefono\": \"1122334455\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados"]
+            },
+            "description": "Genera un DNI único por corrida y guarda {{empleadoId}}."
+          }
+        },
+        {
+          "name": "Listar empleados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('Contiene el empleado creado', () => pm.expect(lista.some(e => e.empleadoId === Number(pm.environment.get('empleadoId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados"]
+            }
+          }
+        },
+        {
+          "name": "Obtener empleado por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const e = pm.response.json();",
+                  "pm.test('ID correcto', () => pm.expect(e.empleadoId).to.eql(Number(pm.environment.get('empleadoId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/{{empleadoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "{{empleadoId}}"]
+            }
+          }
+        },
+        {
+          "name": "Actualizar empleado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const e = pm.response.json();",
+                  "pm.test('Telefono actualizado', () => pm.expect(e.telefono).to.eql('99887766'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"{{empleadoDni}}\",\n  \"nombreCompleto\": \"Ana Gomez\",\n  \"fechaIngreso\": \"2026-12-01\",\n  \"estado\": \"ACTIVO\",\n  \"telefono\": \"99887766\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/{{empleadoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "{{empleadoId}}"]
+            }
+          }
+        },
+        {
+          "name": "DNI duplicado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"{{empleadoDni}}\",\n  \"nombreCompleto\": \"Otro Empleado\",\n  \"fechaIngreso\": \"2026-12-01\",\n  \"estado\": \"ACTIVO\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados"]
+            },
+            "description": "Reusa el DNI del empleado anterior; debe devolver 409 Conflict."
+          }
+        },
+        {
+          "name": "Validacion sin campos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('Incluye errors', () => pm.expect(body.errors).to.be.an('array').that.is.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Asignaciones",
+      "item": [
+        {
+          "name": "Asignar rol seed al empleado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const e = pm.response.json();",
+                  "pm.test('Tiene el rol asignado', () => pm.expect(e.roles.some(r => r.rolId === Number(pm.environment.get('rolSeedId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/{{empleadoId}}/roles/{{rolSeedId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "{{empleadoId}}", "roles", "{{rolSeedId}}"]
+            },
+            "description": "No requiere body. Devuelve 201 con el Empleado actualizado."
+          }
+        },
+        {
+          "name": "Asignacion duplicada (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/{{empleadoId}}/roles/{{rolSeedId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "{{empleadoId}}", "roles", "{{rolSeedId}}"]
+            }
+          }
+        },
+        {
+          "name": "Consultar empleado con roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const e = pm.response.json();",
+                  "pm.test('Roles no vacios', () => pm.expect(e.roles).to.be.an('array').that.is.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/{{empleadoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "{{empleadoId}}"]
+            }
+          }
+        },
+        {
+          "name": "Quitar asignacion de rol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/{{empleadoId}}/roles/{{rolSeedId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "{{empleadoId}}", "roles", "{{rolSeedId}}"]
+            }
+          }
+        },
+        {
+          "name": "Quitar asignacion inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/{{empleadoId}}/roles/{{rolSeedId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "{{empleadoId}}", "roles", "{{rolSeedId}}"]
+            }
+          }
+        },
+        {
+          "name": "Referencia inexistente: rol (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/{{empleadoId}}/roles/999999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "{{empleadoId}}", "roles", "999999999"]
+            }
+          }
+        },
+        {
+          "name": "Referencia inexistente: empleado (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/999999999/roles/{{rolSeedId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "999999999", "roles", "{{rolSeedId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Roles CRUD",
+      "item": [
+        {
+          "name": "Crear rol",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('rolNombre', 'ROL' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.environment.set('rolTemporalId', r.rolId);",
+                  "pm.test('Nombre coincide', () => pm.expect(r.nombre).to.eql(pm.environment.get('rolNombre')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"{{rolNombre}}\",\n  \"descripcion\": \"Rol de prueba\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/roles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "roles"]
+            },
+            "description": "Genera un nombre unico por corrida y guarda {{rolTemporalId}}."
+          }
+        },
+        {
+          "name": "Nombre de rol duplicado (409)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('rolNombreMin', pm.environment.get('rolNombre').toLowerCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"{{rolNombreMin}}\",\n  \"descripcion\": \"duplicado\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/roles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "roles"]
+            },
+            "description": "Mismo nombre en minusculas; valida unicidad case-insensitive."
+          }
+        },
+        {
+          "name": "Actualizar rol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Descripcion actualizada', () => pm.expect(r.descripcion).to.eql('Rol actualizado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"{{rolNombre}}\",\n  \"descripcion\": \"Rol actualizado\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/{{rolTemporalId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "roles", "{{rolTemporalId}}"]
+            }
+          }
+        },
+        {
+          "name": "Obtener rol por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('ID correcto', () => pm.expect(r.rolId).to.eql(Number(pm.environment.get('rolTemporalId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/{{rolTemporalId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "roles", "{{rolTemporalId}}"]
+            }
+          }
+        },
+        {
+          "name": "Eliminar rol sin asignaciones (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/{{rolTemporalId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "roles", "{{rolTemporalId}}"]
+            }
+          }
+        },
+        {
+          "name": "Verificar rol eliminado (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/{{rolTemporalId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "roles", "{{rolTemporalId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Reglas de borrado y cascada",
+      "item": [
+        {
+          "name": "Crear empleado para cascada",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('cascadaDni', 'CDNI' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const e = pm.response.json();",
+                  "pm.environment.set('empleadoCascadaId', e.empleadoId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"{{cascadaDni}}\",\n  \"nombreCompleto\": \"Empleado Cascada\",\n  \"fechaIngreso\": \"2026-12-02\",\n  \"estado\": \"INACTIVO\",\n  \"telefono\": \"5555555\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados"]
+            }
+          }
+        },
+        {
+          "name": "Crear rol para cascada",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('cascadaRolNombre', 'CROL' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.environment.set('rolCascadaId', r.rolId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"{{cascadaRolNombre}}\",\n  \"descripcion\": \"Rol cascada\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/roles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "roles"]
+            }
+          }
+        },
+        {
+          "name": "Asignar rol al empleado (cascada)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/{{empleadoCascadaId}}/roles/{{rolCascadaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "{{empleadoCascadaId}}", "roles", "{{rolCascadaId}}"]
+            }
+          }
+        },
+        {
+          "name": "Eliminar rol asignado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/{{rolCascadaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "roles", "{{rolCascadaId}}"]
+            },
+            "description": "Regla: no se puede borrar un rol que tiene empleados asignados."
+          }
+        },
+        {
+          "name": "Eliminar empleado con rol (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/{{empleadoCascadaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "{{empleadoCascadaId}}"]
+            }
+          }
+        },
+        {
+          "name": "Empleado eliminado (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/{{empleadoCascadaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "{{empleadoCascadaId}}"]
+            }
+          }
+        },
+        {
+          "name": "Rol sigue existiendo (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('ID correcto', () => pm.expect(r.rolId).to.eql(Number(pm.environment.get('rolCascadaId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/{{rolCascadaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "roles", "{{rolCascadaId}}"]
+            },
+            "description": "Borrar el empleado elimina solo empleado_rol; el rol permanece."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ]
+}

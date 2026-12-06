@@ -1,0 +1,10 @@
+name: SIEDE-Local
+values:
+  - key: rolNombre
+    value: ''
+  - key: rolTemporalId
+    value: ''
+  - key: empleadoDni
+    value: ''
+  - key: empleadoId
+    value: ''

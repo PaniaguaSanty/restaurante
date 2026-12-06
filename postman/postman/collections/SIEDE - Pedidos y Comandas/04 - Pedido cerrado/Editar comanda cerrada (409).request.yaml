@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/comandas/{{comandaBloqueoId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"nota":"Intentar editar"}'
+scripts:
+  - type: afterResponse
+    code: pm.test('Status 409', () => pm.response.to.have.status(409));
+    language: text/javascript
+order: 6000

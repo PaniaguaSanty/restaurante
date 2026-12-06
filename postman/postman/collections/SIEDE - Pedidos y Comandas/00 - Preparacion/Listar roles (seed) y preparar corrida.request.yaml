@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/roles"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      const roles = pm.response.json();
+      pm.test('Devuelve roles seed', () => pm.expect(roles).to.be.an('array').with.lengthOf.at.least(4));
+      pm.collectionVariables.set('pcRunId', Date.now().toString());
+      const mozo = roles.find(r => r.nombre === 'MOZO');
+      pm.test('Existe rol MOZO', () => pm.expect(mozo).to.not.be.undefined);
+      if (mozo) { pm.collectionVariables.set('mozoRolId', mozo.rolId); }
+    language: text/javascript
+order: 1000

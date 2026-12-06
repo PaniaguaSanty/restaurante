@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos?estado=ABIERTO"
+method: GET
+queryParams:
+  estado: ABIERTO
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      const lista = pm.response.json();
+      pm.test('Contiene el pedido', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoId')))).to.be.true);
+      pm.test('Todos ABIERTOS', () => pm.expect(lista.every(p => p.estado === 'ABIERTO')).to.be.true);
+    language: text/javascript
+order: 5000

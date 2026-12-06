@@ -1,0 +1,21 @@
+$kind: http-request
+description: Mismo nombre en minusculas; valida unicidad case-insensitive.
+url: "{{baseUrl}}/api/roles"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "{{rolNombreMin}}",
+      "descripcion": "duplicado"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.environment.set('rolNombreMin', pm.environment.get('rolNombre').toLowerCase());
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test('Status 409', () => pm.response.to.have.status(409));
+    language: text/javascript
+order: 2000

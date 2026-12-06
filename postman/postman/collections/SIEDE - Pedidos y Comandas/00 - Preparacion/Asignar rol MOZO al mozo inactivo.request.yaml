@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/api/empleados/{{mozoInactivoId}}/roles/{{mozoRolId}}"
+method: POST
+scripts:
+  - type: afterResponse
+    code: pm.test('Status 201', () => pm.response.to.have.status(201));
+    language: text/javascript
+order: 13000
