@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/comandas/{{comandaId}}/items/{{producto1Id}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"cantidad":2}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      const c = pm.response.json();
+      pm.test('Total 8000', () => pm.expect(Number(c.total)).to.eql(8000));
+    language: text/javascript
+order: 2000

@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/empleados/{{mozoId}}/roles/{{mozoRolId}}"
+method: POST
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const e = pm.response.json();
+      pm.test('Tiene rol MOZO', () => pm.expect(e.roles.some(r => r.rolId === Number(pm.collectionVariables.get('mozoRolId')))).to.be.true);
+    language: text/javascript
+order: 11000

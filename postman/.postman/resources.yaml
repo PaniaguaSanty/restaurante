@@ -2,9 +2,12 @@
 workspace:
   id: f1f55a83-d687-4eef-8d3c-2af2954c6e80
 
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
 cloudResources:
   collections:
-    ../postman/collections/SIEDE - Empleado y Rol: 58f65494-b6c7-4104-8648-e8d41412b8a6
+    ../postman/collections/SIEDE - Empleado y Rol: c582a295-0b63-466a-af88-5f69ce710610
+    ../postman/collections/SIEDE - Pedidos y Comandas: 2cf9a53b-2807-4a3b-95d0-71c62f3a7bb2
 
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:

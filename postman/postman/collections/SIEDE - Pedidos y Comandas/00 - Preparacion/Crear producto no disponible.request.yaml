@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/productos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"nombre":"PC-NODISP-{{pcRunId}}","disponible":false,"precio":500.00,"categoriaId":{{categoriaId}},"inventarioId":{{inventarioId}}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const p = pm.response.json();
+      pm.collectionVariables.set('productoNoDisponibleId', p.productoId);
+      pm.test('Producto no disponible', () => pm.expect(p.disponible).to.be.false);
+    language: text/javascript
+order: 6000

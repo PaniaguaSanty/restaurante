@@ -1,0 +1,1803 @@
+{
+  "info": {
+    "_postman_id": "c1a2b3d4-3333-4e5f-8a9b-000000000003",
+    "name": "SIEDE - Pedidos y Comandas",
+    "description": "Coleccion de humo y regresion para Pedido/Comanda/Items. Requiere la app en perfil dev (http://localhost:8080) y Docker con Postgres levantado. Importar y ejecutar con el environment 'SIEDE - Local'. Correr en orden con Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Preparacion",
+      "item": [
+        {
+          "name": "Listar roles (seed) y preparar corrida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const roles = pm.response.json();",
+                  "pm.test('Devuelve roles seed', () => pm.expect(roles).to.be.an('array').with.lengthOf.at.least(4));",
+                  "pm.collectionVariables.set('pcRunId', Date.now().toString());",
+                  "const mozo = roles.find(r => r.nombre === 'MOZO');",
+                  "pm.test('Existe rol MOZO', () => pm.expect(mozo).to.not.be.undefined);",
+                  "if (mozo) { pm.collectionVariables.set('mozoRolId', mozo.rolId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/roles"
+          }
+        },
+        {
+          "name": "Crear categoria",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const c = pm.response.json();",
+                  "pm.collectionVariables.set('categoriaId', c.categoriaId);",
+                  "pm.test('Guarda categoriaId', () => pm.expect(c.categoriaId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\":\"PC-CAT-{{pcRunId}}\",\"descripcion\":\"Categoria Postman\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/categorias"
+          }
+        },
+        {
+          "name": "Crear inventario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const i = pm.response.json();",
+                  "pm.collectionVariables.set('inventarioId', i.inventarioId);",
+                  "pm.test('Guarda inventarioId', () => pm.expect(i.inventarioId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\":\"PC-INV-{{pcRunId}}\",\"descripcion\":\"Inventario Postman\",\"ubicacion\":\"Postman\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/inventarios"
+          }
+        },
+        {
+          "name": "Crear producto 1 (precio 1000)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.collectionVariables.set('producto1Id', p.productoId);",
+                  "pm.test('Producto disponible', () => pm.expect(p.disponible).to.be.true);",
+                  "pm.test('Precio 1000', () => pm.expect(Number(p.precio)).to.eql(1000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\":\"PC-PROD1-{{pcRunId}}\",\"disponible\":true,\"precio\":1000.00,\"categoriaId\":{{categoriaId}},\"inventarioId\":{{inventarioId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/productos"
+          }
+        },
+        {
+          "name": "Crear producto 2 (precio 2000)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.collectionVariables.set('producto2Id', p.productoId);",
+                  "pm.test('Producto disponible', () => pm.expect(p.disponible).to.be.true);",
+                  "pm.test('Precio 2000', () => pm.expect(Number(p.precio)).to.eql(2000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\":\"PC-PROD2-{{pcRunId}}\",\"disponible\":true,\"precio\":2000.00,\"categoriaId\":{{categoriaId}},\"inventarioId\":{{inventarioId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/productos"
+          }
+        },
+        {
+          "name": "Crear producto no disponible",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.collectionVariables.set('productoNoDisponibleId', p.productoId);",
+                  "pm.test('Producto no disponible', () => pm.expect(p.disponible).to.be.false);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\":\"PC-NODISP-{{pcRunId}}\",\"disponible\":false,\"precio\":500.00,\"categoriaId\":{{categoriaId}},\"inventarioId\":{{inventarioId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/productos"
+          }
+        },
+        {
+          "name": "Crear mesa 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const m = pm.response.json();",
+                  "pm.collectionVariables.set('mesa1Id', m.mesaId);",
+                  "pm.test('Guarda mesa1Id', () => pm.expect(m.mesaId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"capacidad\":4,\"numero\":1,\"ubicacion\":\"Postman\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/mesas"
+          }
+        },
+        {
+          "name": "Crear mesa 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const m = pm.response.json();",
+                  "pm.collectionVariables.set('mesa2Id', m.mesaId);",
+                  "pm.test('Guarda mesa2Id', () => pm.expect(m.mesaId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"capacidad\":4,\"numero\":2,\"ubicacion\":\"Postman\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/mesas"
+          }
+        },
+        {
+          "name": "Crear cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const c = pm.response.json();",
+                  "pm.collectionVariables.set('clienteId', c.clienteId);",
+                  "pm.test('Guarda clienteId', () => pm.expect(c.clienteId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\":\"PC-CLI-{{pcRunId}}\",\"telefono\":\"555-{{pcRunId}}\",\"email\":\"pc-{{pcRunId}}@test.com\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/clientes"
+          }
+        },
+        {
+          "name": "Crear mozo activo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const e = pm.response.json();",
+                  "pm.collectionVariables.set('mozoId', e.empleadoId);",
+                  "pm.test('Estado ACTIVO', () => pm.expect(e.estado).to.eql('ACTIVO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"dni\":\"PCMOZO{{pcRunId}}\",\"nombreCompleto\":\"Mozo PC {{pcRunId}}\",\"fechaIngreso\":\"2026-01-15\",\"estado\":\"ACTIVO\",\"telefono\":\"5550001\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/empleados"
+          }
+        },
+        {
+          "name": "Asignar rol MOZO al mozo activo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const e = pm.response.json();",
+                  "pm.test('Tiene rol MOZO', () => pm.expect(e.roles.some(r => r.rolId === Number(pm.collectionVariables.get('mozoRolId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/empleados/{{mozoId}}/roles/{{mozoRolId}}"
+          }
+        },
+        {
+          "name": "Crear mozo inactivo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const e = pm.response.json();",
+                  "pm.collectionVariables.set('mozoInactivoId', e.empleadoId);",
+                  "pm.test('Estado INACTIVO', () => pm.expect(e.estado).to.eql('INACTIVO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"dni\":\"PCINAC{{pcRunId}}\",\"nombreCompleto\":\"Mozo inactivo PC {{pcRunId}}\",\"fechaIngreso\":\"2026-01-15\",\"estado\":\"INACTIVO\",\"telefono\":\"5550002\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/empleados"
+          }
+        },
+        {
+          "name": "Asignar rol MOZO al mozo inactivo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/empleados/{{mozoInactivoId}}/roles/{{mozoRolId}}"
+          }
+        },
+        {
+          "name": "Crear empleado activo sin rol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const e = pm.response.json();",
+                  "pm.collectionVariables.set('empleadoSinRolId', e.empleadoId);",
+                  "pm.test('Sin roles', () => pm.expect(e.roles).to.be.an('array').that.is.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"dni\":\"PCNOROL{{pcRunId}}\",\"nombreCompleto\":\"Empleado sin rol PC {{pcRunId}}\",\"fechaIngreso\":\"2026-01-15\",\"estado\":\"ACTIVO\",\"telefono\":\"5550003\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/empleados"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Pedidos",
+      "item": [
+        {
+          "name": "Crear pedido con mesa y cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.collectionVariables.set('pedidoId', p.pedidoId);",
+                  "pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));",
+                  "pm.test('Mesa correcta', () => pm.expect(p.mesaId).to.eql(Number(pm.collectionVariables.get('mesa1Id'))));",
+                  "pm.test('Cliente correcto', () => pm.expect(p.clienteId).to.eql(Number(pm.collectionVariables.get('clienteId'))));",
+                  "pm.test('Hora inicio asignada', () => pm.expect(p.horaInicio).to.not.be.null);",
+                  "pm.test('Fecha creacion asignada', () => pm.expect(p.fechaCreacion).to.not.be.null);",
+                  "pm.test('Total cero', () => pm.expect(Number(p.total)).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa1Id}},\"clienteId\":{{clienteId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Obtener pedido por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('Sin comandas', () => pm.expect(p.comandas).to.be.an('array').that.is.empty);",
+                  "pm.test('Total cero', () => pm.expect(Number(p.total)).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}"
+          }
+        },
+        {
+          "name": "Filtrar pedidos por mesa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('Contiene el pedido', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos?mesaId={{mesa1Id}}"
+          }
+        },
+        {
+          "name": "Filtrar pedidos por cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('Contiene el pedido', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos?clienteId={{clienteId}}"
+          }
+        },
+        {
+          "name": "Filtrar pedidos abiertos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('Contiene el pedido', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoId')))).to.be.true);",
+                  "pm.test('Todos ABIERTOS', () => pm.expect(lista.every(p => p.estado === 'ABIERTO')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos?estado=ABIERTO"
+          }
+        },
+        {
+          "name": "Actualizar mesa y cliente del pedido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('Mesa actualizada', () => pm.expect(p.mesaId).to.eql(Number(pm.collectionVariables.get('mesa2Id'))));",
+                  "pm.test('Cliente mantenido', () => pm.expect(p.clienteId).to.eql(Number(pm.collectionVariables.get('clienteId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa2Id}},\"clienteId\":{{clienteId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}"
+          }
+        },
+        {
+          "name": "Crear pedido sin mesa (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Crear pedido con mesa inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":999999999}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Crear pedido con cliente inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa1Id}},\"clienteId\":999999999}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Cambiar estado con valor invalido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"INVALIDO\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/estado"
+          }
+        },
+        {
+          "name": "Crear pedido para cierre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.collectionVariables.set('pedidoCerrarId', p.pedidoId);",
+                  "pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa1Id}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Cerrar pedido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('Estado CERRADO', () => pm.expect(p.estado).to.eql('CERRADO'));",
+                  "pm.test('Hora fin asignada', () => pm.expect(p.horaFin).to.not.be.null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CERRADO\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoCerrarId}}/estado"
+          }
+        },
+        {
+          "name": "Reabrir pedido cerrado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"ABIERTO\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoCerrarId}}/estado"
+          }
+        },
+        {
+          "name": "Cerrar pedido ya cerrado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CERRADO\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoCerrarId}}/estado"
+          }
+        },
+        {
+          "name": "Crear pedido para cancelacion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.collectionVariables.set('pedidoCancelarId', p.pedidoId);",
+                  "pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa1Id}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Cancelar pedido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('Estado CANCELADO', () => pm.expect(p.estado).to.eql('CANCELADO'));",
+                  "pm.test('Hora fin asignada', () => pm.expect(p.horaFin).to.not.be.null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CANCELADO\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoCancelarId}}/estado"
+          }
+        },
+        {
+          "name": "Cancelar pedido ya cancelado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CANCELADO\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoCancelarId}}/estado"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Comandas",
+      "item": [
+        {
+          "name": "Crear comanda con items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const c = pm.response.json();",
+                  "pm.collectionVariables.set('comandaId', c.comandaId);",
+                  "pm.test('Pedido correcto', () => pm.expect(c.pedidoId).to.eql(Number(pm.collectionVariables.get('pedidoId'))));",
+                  "pm.test('Mozo correcto', () => pm.expect(c.empleadoId).to.eql(Number(pm.collectionVariables.get('mozoId'))));",
+                  "pm.test('Nota correcta', () => pm.expect(c.nota).to.eql('Sin cebolla'));",
+                  "pm.test('Prioridad cero', () => pm.expect(c.prioridad).to.eql(0));",
+                  "pm.test('Un item', () => pm.expect(c.items).to.be.an('array').with.lengthOf(1));",
+                  "pm.test('Total 1000', () => pm.expect(Number(c.total)).to.eql(1000));",
+                  "pm.test('Precio unitario 1000', () => pm.expect(Number(c.items[0].precioUnitario)).to.eql(1000));",
+                  "pm.test('Subtotal 1000', () => pm.expect(Number(c.items[0].subtotal)).to.eql(1000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"empleadoId\":{{mozoId}},\"nota\":\"Sin cebolla\",\"prioridad\":0,\"items\":[{\"productoId\":{{producto1Id}},\"cantidad\":1}]}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/comandas"
+          }
+        },
+        {
+          "name": "Listar comandas por pedido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('Contiene la comanda', () => pm.expect(lista.some(c => c.comandaId === Number(pm.collectionVariables.get('comandaId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/comandas"
+          }
+        },
+        {
+          "name": "Listar comandas por empleado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('Contiene la comanda', () => pm.expect(lista.some(c => c.comandaId === Number(pm.collectionVariables.get('comandaId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/comandas?empleadoId={{mozoId}}"
+          }
+        },
+        {
+          "name": "Obtener comanda por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json();",
+                  "pm.test('Un item', () => pm.expect(c.items).to.be.an('array').with.lengthOf(1));",
+                  "pm.test('Total 1000', () => pm.expect(Number(c.total)).to.eql(1000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/comandas/{{comandaId}}"
+          }
+        },
+        {
+          "name": "Actualizar nota conservando prioridad",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json();",
+                  "pm.test('Nota actualizada', () => pm.expect(c.nota).to.eql('Mesa cuatro'));",
+                  "pm.test('Prioridad conservada', () => pm.expect(c.prioridad).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nota\":\"Mesa cuatro\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/comandas/{{comandaId}}"
+          }
+        },
+        {
+          "name": "Actualizar prioridad de comanda",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json();",
+                  "pm.test('Nota mantenida', () => pm.expect(c.nota).to.eql('Mesa cuatro'));",
+                  "pm.test('Prioridad actualizada', () => pm.expect(c.prioridad).to.eql(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nota\":\"Mesa cuatro\",\"prioridad\":2}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/comandas/{{comandaId}}"
+          }
+        },
+        {
+          "name": "Crear comanda sin items (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"empleadoId\":{{mozoId}},\"items\":[]}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/comandas"
+          }
+        },
+        {
+          "name": "Crear comanda con mozo inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"empleadoId\":999999999,\"items\":[{\"productoId\":{{producto1Id}},\"cantidad\":1}]}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/comandas"
+          }
+        },
+        {
+          "name": "Crear comanda con mozo inactivo (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"empleadoId\":{{mozoInactivoId}},\"items\":[{\"productoId\":{{producto1Id}},\"cantidad\":1}]}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/comandas"
+          }
+        },
+        {
+          "name": "Crear comanda con empleado sin rol (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"empleadoId\":{{empleadoSinRolId}},\"items\":[{\"productoId\":{{producto1Id}},\"cantidad\":1}]}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/comandas"
+          }
+        },
+        {
+          "name": "Crear comanda con producto no disponible (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"empleadoId\":{{mozoId}},\"items\":[{\"productoId\":{{productoNoDisponibleId}},\"cantidad\":1}]}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/comandas"
+          }
+        },
+        {
+          "name": "Crear comanda con producto inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"empleadoId\":{{mozoId}},\"items\":[{\"productoId\":999999999,\"cantidad\":1}]}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/comandas"
+          }
+        },
+        {
+          "name": "Crear comanda con producto duplicado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"empleadoId\":{{mozoId}},\"items\":[{\"productoId\":{{producto1Id}},\"cantidad\":1},{\"productoId\":{{producto1Id}},\"cantidad\":2}]}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/comandas"
+          }
+        },
+        {
+          "name": "Crear comanda para eliminar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const c = pm.response.json();",
+                  "pm.collectionVariables.set('comandaEliminarId', c.comandaId);",
+                  "pm.test('Guarda comandaEliminarId', () => pm.expect(c.comandaId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"empleadoId\":{{mozoId}},\"items\":[{\"productoId\":{{producto1Id}},\"cantidad\":1}]}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/comandas"
+          }
+        },
+        {
+          "name": "Eliminar comanda abierta (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/comandas/{{comandaEliminarId}}"
+          }
+        },
+        {
+          "name": "Verificar comanda eliminada (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/comandas/{{comandaEliminarId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Items",
+      "item": [
+        {
+          "name": "Agregar item producto 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const c = pm.response.json();",
+                  "pm.test('Dos items', () => pm.expect(c.items).to.be.an('array').with.lengthOf(2));",
+                  "pm.test('Total 7000', () => pm.expect(Number(c.total)).to.eql(7000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productoId\":{{producto2Id}},\"cantidad\":3}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/comandas/{{comandaId}}/items"
+          }
+        },
+        {
+          "name": "Actualizar cantidad producto 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json();",
+                  "pm.test('Total 8000', () => pm.expect(Number(c.total)).to.eql(8000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"cantidad\":2}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/comandas/{{comandaId}}/items/{{producto1Id}}"
+          }
+        },
+        {
+          "name": "Consultar comanda con dos items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json();",
+                  "pm.test('Dos items', () => pm.expect(c.items).to.be.an('array').with.lengthOf(2));",
+                  "pm.test('Total 8000', () => pm.expect(Number(c.total)).to.eql(8000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/comandas/{{comandaId}}"
+          }
+        },
+        {
+          "name": "Agregar producto duplicado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productoId\":{{producto1Id}},\"cantidad\":1}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/comandas/{{comandaId}}/items"
+          }
+        },
+        {
+          "name": "Eliminar item producto 2 (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/comandas/{{comandaId}}/items/{{producto2Id}}"
+          }
+        },
+        {
+          "name": "Consultar comanda con un item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json();",
+                  "pm.test('Un item', () => pm.expect(c.items).to.be.an('array').with.lengthOf(1));",
+                  "pm.test('Total 2000', () => pm.expect(Number(c.total)).to.eql(2000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/comandas/{{comandaId}}"
+          }
+        },
+        {
+          "name": "Eliminar ultimo item (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/comandas/{{comandaId}}/items/{{producto1Id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Pedido cerrado",
+      "item": [
+        {
+          "name": "Crear pedido para bloqueo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.collectionVariables.set('pedidoBloqueoId', p.pedidoId);",
+                  "pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa1Id}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Crear comanda para bloqueo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const c = pm.response.json();",
+                  "pm.collectionVariables.set('comandaBloqueoId', c.comandaId);",
+                  "pm.test('Un item', () => pm.expect(c.items).to.be.an('array').with.lengthOf(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"empleadoId\":{{mozoId}},\"items\":[{\"productoId\":{{producto1Id}},\"cantidad\":1}]}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoBloqueoId}}/comandas"
+          }
+        },
+        {
+          "name": "Cerrar pedido para bloqueo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('Estado CERRADO', () => pm.expect(p.estado).to.eql('CERRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CERRADO\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoBloqueoId}}/estado"
+          }
+        },
+        {
+          "name": "Editar pedido cerrado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa2Id}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoBloqueoId}}"
+          }
+        },
+        {
+          "name": "Reabrir pedido cerrado para bloqueo (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"ABIERTO\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoBloqueoId}}/estado"
+          }
+        },
+        {
+          "name": "Editar comanda cerrada (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nota\":\"Intentar editar\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/comandas/{{comandaBloqueoId}}"
+          }
+        },
+        {
+          "name": "Eliminar comanda cerrada (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/comandas/{{comandaBloqueoId}}"
+          }
+        },
+        {
+          "name": "Agregar item a comanda cerrada (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productoId\":{{producto2Id}},\"cantidad\":1}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/comandas/{{comandaBloqueoId}}/items"
+          }
+        },
+        {
+          "name": "Actualizar item de comanda cerrada (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"cantidad\":2}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/comandas/{{comandaBloqueoId}}/items/{{producto1Id}}"
+          }
+        },
+        {
+          "name": "Eliminar item de comanda cerrada (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/comandas/{{comandaBloqueoId}}/items/{{producto1Id}}"
+          }
+        },
+        {
+          "name": "Crear comanda en pedido cerrado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"empleadoId\":{{mozoId}},\"items\":[{\"productoId\":{{producto2Id}},\"cantidad\":1}]}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoBloqueoId}}/comandas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Integridad referencial",
+      "item": [
+        {
+          "name": "Pedido principal incluye comanda y total",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('Una comanda', () => pm.expect(p.comandas).to.be.an('array').with.lengthOf(1));",
+                  "pm.test('Total 2000', () => pm.expect(Number(p.total)).to.eql(2000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}"
+          }
+        },
+        {
+          "name": "Eliminar mesa 2 con pedido (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/mesas/{{mesa2Id}}"
+          }
+        },
+        {
+          "name": "Eliminar mesa 1 con pedido (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/mesas/{{mesa1Id}}"
+          }
+        },
+        {
+          "name": "Eliminar cliente con pedido (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/clientes/{{clienteId}}"
+          }
+        },
+        {
+          "name": "Eliminar producto con comanda (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/productos/{{producto1Id}}"
+          }
+        },
+        {
+          "name": "Eliminar mozo con comanda (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/empleados/{{mozoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Cierre",
+      "item": [
+        {
+          "name": "Cerrar pedido principal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('Estado CERRADO', () => pm.expect(p.estado).to.eql('CERRADO'));",
+                  "pm.test('Hora fin asignada', () => pm.expect(p.horaFin).to.not.be.null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CERRADO\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/estado"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "pcRunId", "value": "" },
+    { "key": "mozoRolId", "value": "" },
+    { "key": "categoriaId", "value": "" },
+    { "key": "inventarioId", "value": "" },
+    { "key": "producto1Id", "value": "" },
+    { "key": "producto2Id", "value": "" },
+    { "key": "productoNoDisponibleId", "value": "" },
+    { "key": "mesa1Id", "value": "" },
+    { "key": "mesa2Id", "value": "" },
+    { "key": "clienteId", "value": "" },
+    { "key": "mozoId", "value": "" },
+    { "key": "mozoInactivoId", "value": "" },
+    { "key": "empleadoSinRolId", "value": "" },
+    { "key": "pedidoId", "value": "" },
+    { "key": "pedidoCerrarId", "value": "" },
+    { "key": "pedidoCancelarId", "value": "" },
+    { "key": "pedidoBloqueoId", "value": "" },
+    { "key": "comandaId", "value": "" },
+    { "key": "comandaEliminarId", "value": "" },
+    { "key": "comandaBloqueoId", "value": "" }
+  ]
+}

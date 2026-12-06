@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos/{{pedidoCancelarId}}/estado"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"estado":"CANCELADO"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      const p = pm.response.json();
+      pm.test('Estado CANCELADO', () => pm.expect(p.estado).to.eql('CANCELADO'));
+      pm.test('Hora fin asignada', () => pm.expect(p.horaFin).to.not.be.null);
+    language: text/javascript
+order: 16000

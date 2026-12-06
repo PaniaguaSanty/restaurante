@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos/{{pedidoId}}/comandas"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      const lista = pm.response.json();
+      pm.test('Contiene la comanda', () => pm.expect(lista.some(c => c.comandaId === Number(pm.collectionVariables.get('comandaId')))).to.be.true);
+    language: text/javascript
+order: 2000

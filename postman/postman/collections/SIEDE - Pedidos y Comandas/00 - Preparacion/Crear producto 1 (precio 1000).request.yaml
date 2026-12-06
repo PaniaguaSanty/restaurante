@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/productos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"nombre":"PC-PROD1-{{pcRunId}}","disponible":true,"precio":1000.00,"categoriaId":{{categoriaId}},"inventarioId":{{inventarioId}}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const p = pm.response.json();
+      pm.collectionVariables.set('producto1Id', p.productoId);
+      pm.test('Producto disponible', () => pm.expect(p.disponible).to.be.true);
+      pm.test('Precio 1000', () => pm.expect(Number(p.precio)).to.eql(1000));
+    language: text/javascript
+order: 4000

@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos/{{pedidoId}}/comandas"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"empleadoId":{{mozoId}},"items":[{"productoId":{{producto1Id}},"cantidad":1}]}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const c = pm.response.json();
+      pm.collectionVariables.set('comandaEliminarId', c.comandaId);
+      pm.test('Guarda comandaEliminarId', () => pm.expect(c.comandaId).to.be.a('number'));
+    language: text/javascript
+order: 14000

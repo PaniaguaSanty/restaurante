@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/empleados"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"dni":"PCMOZO{{pcRunId}}","nombreCompleto":"Mozo PC {{pcRunId}}","fechaIngreso":"2026-01-15","estado":"ACTIVO","telefono":"5550001"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const e = pm.response.json();
+      pm.collectionVariables.set('mozoId', e.empleadoId);
+      pm.test('Estado ACTIVO', () => pm.expect(e.estado).to.eql('ACTIVO'));
+    language: text/javascript
+order: 10000

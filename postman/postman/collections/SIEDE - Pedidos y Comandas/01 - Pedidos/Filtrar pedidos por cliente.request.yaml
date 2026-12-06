@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos?clienteId={{clienteId}}"
+method: GET
+queryParams:
+  clienteId: "{{clienteId}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      const lista = pm.response.json();
+      pm.test('Contiene el pedido', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoId')))).to.be.true);
+    language: text/javascript
+order: 4000
