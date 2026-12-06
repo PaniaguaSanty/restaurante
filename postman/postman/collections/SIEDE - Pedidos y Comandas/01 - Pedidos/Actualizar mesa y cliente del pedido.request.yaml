@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos/{{pedidoId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"mesaId":{{mesa2Id}},"clienteId":{{clienteId}}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      const p = pm.response.json();
+      pm.test('Mesa actualizada', () => pm.expect(p.mesaId).to.eql(Number(pm.collectionVariables.get('mesa2Id'))));
+      pm.test('Cliente mantenido', () => pm.expect(p.clienteId).to.eql(Number(pm.collectionVariables.get('clienteId'))));
+    language: text/javascript
+order: 6000

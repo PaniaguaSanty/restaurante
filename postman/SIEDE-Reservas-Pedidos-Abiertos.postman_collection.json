@@ -1,0 +1,1430 @@
+{
+  "info": {
+    "_postman_id": "c1a2b3d4-4444-4e5f-8a9b-000000000004",
+    "name": "SIEDE - Reservas y Pedidos Abiertos",
+    "description": "Coleccion para crear reservas en todos sus estados y pedidos abiertos con clientes asignados. Requiere la app en perfil dev (http://localhost:8080) y Docker con Postgres levantado. Importar y ejecutar con el environment 'SIEDE - Local'. Correr en orden con Collection Runner. Los datos quedan guardados para revisar en DBeaver.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Preparacion",
+      "item": [
+        {
+          "name": "Listar turnos y preparar corrida",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = Date.now().toString();",
+                  "pm.collectionVariables.set('demoRunId', runId);",
+                  "const hoy = new Date();",
+                  "const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');",
+                  "pm.collectionVariables.set('fechaReserva', fmt(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 7)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const turnos = pm.response.json();",
+                  "pm.test('Turnos disponibles', () => pm.expect(turnos).to.be.an('array').with.lengthOf.at.least(2));",
+                  "const mediodia = turnos.find(t => t.nombre === 'MEDIODIA') || turnos[0];",
+                  "const noche = turnos.find(t => t.nombre === 'NOCHE') || turnos[1];",
+                  "pm.collectionVariables.set('turnoMediodiaId', mediodia.turnoId);",
+                  "pm.collectionVariables.set('turnoNocheId', noche.turnoId);",
+                  "pm.test('Turno mediodia disponible', () => pm.expect(mediodia.turnoId).to.be.a('number'));",
+                  "pm.test('Turno noche disponible', () => pm.expect(noche.turnoId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/turnos"
+          }
+        },
+        {
+          "name": "Crear cliente Ana",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const c = pm.response.json();",
+                  "pm.collectionVariables.set('anaClienteId', c.clienteId);",
+                  "pm.test('Nombre Ana', () => pm.expect(c.nombre).to.eql('Demo Ana ' + pm.collectionVariables.get('demoRunId')));",
+                  "pm.test('Guarda anaClienteId', () => pm.expect(c.clienteId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\":\"Demo Ana {{demoRunId}}\",\"telefono\":\"555-{{demoRunId}}\",\"email\":\"ana.{{demoRunId}}@demo.test\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/clientes"
+          }
+        },
+        {
+          "name": "Crear cliente Beto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const c = pm.response.json();",
+                  "pm.collectionVariables.set('betoClienteId', c.clienteId);",
+                  "pm.test('Nombre Beto', () => pm.expect(c.nombre).to.eql('Demo Beto ' + pm.collectionVariables.get('demoRunId')));",
+                  "pm.test('Guarda betoClienteId', () => pm.expect(c.clienteId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\":\"Demo Beto {{demoRunId}}\",\"telefono\":\"556-{{demoRunId}}\",\"email\":\"beto.{{demoRunId}}@demo.test\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/clientes"
+          }
+        },
+        {
+          "name": "Crear cliente Carla",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const c = pm.response.json();",
+                  "pm.collectionVariables.set('carlaClienteId', c.clienteId);",
+                  "pm.test('Nombre Carla', () => pm.expect(c.nombre).to.eql('Demo Carla ' + pm.collectionVariables.get('demoRunId')));",
+                  "pm.test('Guarda carlaClienteId', () => pm.expect(c.clienteId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\":\"Demo Carla {{demoRunId}}\",\"telefono\":\"557-{{demoRunId}}\",\"email\":\"carla.{{demoRunId}}@demo.test\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/clientes"
+          }
+        },
+        {
+          "name": "Crear mesa M1 (capacidad 4)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const m = pm.response.json();",
+                  "pm.collectionVariables.set('mesa1Id', m.mesaId);",
+                  "pm.test('Estado DISPONIBLE', () => pm.expect(m.estado).to.eql('DISPONIBLE'));",
+                  "pm.test('Capacidad 4', () => pm.expect(m.capacidad).to.eql(4));",
+                  "pm.test('Guarda mesa1Id', () => pm.expect(m.mesaId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"capacidad\":4,\"numero\":101,\"ubicacion\":\"DEMO-{{demoRunId}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/mesas"
+          }
+        },
+        {
+          "name": "Crear mesa M2 (capacidad 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const m = pm.response.json();",
+                  "pm.collectionVariables.set('mesa2Id', m.mesaId);",
+                  "pm.test('Estado DISPONIBLE', () => pm.expect(m.estado).to.eql('DISPONIBLE'));",
+                  "pm.test('Capacidad 2', () => pm.expect(m.capacidad).to.eql(2));",
+                  "pm.test('Guarda mesa2Id', () => pm.expect(m.mesaId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"capacidad\":2,\"numero\":102,\"ubicacion\":\"DEMO-{{demoRunId}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/mesas"
+          }
+        },
+        {
+          "name": "Crear mesa M3 (capacidad 6)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const m = pm.response.json();",
+                  "pm.collectionVariables.set('mesa3Id', m.mesaId);",
+                  "pm.test('Estado DISPONIBLE', () => pm.expect(m.estado).to.eql('DISPONIBLE'));",
+                  "pm.test('Capacidad 6', () => pm.expect(m.capacidad).to.eql(6));",
+                  "pm.test('Guarda mesa3Id', () => pm.expect(m.mesaId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"capacidad\":6,\"numero\":103,\"ubicacion\":\"DEMO-{{demoRunId}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/mesas"
+          }
+        },
+        {
+          "name": "Crear mesa M4 (capacidad 4, pedidos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const m = pm.response.json();",
+                  "pm.collectionVariables.set('mesa4Id', m.mesaId);",
+                  "pm.test('Estado DISPONIBLE', () => pm.expect(m.estado).to.eql('DISPONIBLE'));",
+                  "pm.test('Capacidad 4', () => pm.expect(m.capacidad).to.eql(4));",
+                  "pm.test('Guarda mesa4Id', () => pm.expect(m.mesaId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"capacidad\":4,\"numero\":104,\"ubicacion\":\"DEMO-{{demoRunId}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/mesas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Reservas y estados",
+      "item": [
+        {
+          "name": "Crear reserva R1 - PENDIENTE (Ana/M1/mediodia)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('reservaPendienteId', r.reservaId);",
+                  "pm.test('Estado PENDIENTE', () => pm.expect(r.estado).to.eql('PENDIENTE'));",
+                  "pm.test('Cliente Ana', () => pm.expect(r.clienteId).to.eql(Number(pm.collectionVariables.get('anaClienteId'))));",
+                  "pm.test('Mesa M1', () => pm.expect(r.mesaId).to.eql(Number(pm.collectionVariables.get('mesa1Id'))));",
+                  "pm.test('Turno mediodia', () => pm.expect(r.turnoId).to.eql(Number(pm.collectionVariables.get('turnoMediodiaId'))));",
+                  "pm.test('Fecha correcta', () => pm.expect(r.fechaReserva).to.eql(pm.collectionVariables.get('fechaReserva')));",
+                  "pm.test('Guarda reservaPendienteId', () => pm.expect(r.reservaId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"clienteId\":{{anaClienteId}},\"mesaId\":{{mesa1Id}},\"turnoId\":{{turnoMediodiaId}},\"cantidadPersonas\":4,\"fechaReserva\":\"{{fechaReserva}}\",\"observacion\":\"Reserva R1 PENDIENTE {{demoRunId}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/reservas"
+          }
+        },
+        {
+          "name": "Consultar reserva R1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Sigue PENDIENTE', () => pm.expect(r.estado).to.eql('PENDIENTE'));",
+                  "pm.test('Cliente Ana', () => pm.expect(r.clienteId).to.eql(Number(pm.collectionVariables.get('anaClienteId'))));",
+                  "pm.test('Mesa M1', () => pm.expect(r.mesaId).to.eql(Number(pm.collectionVariables.get('mesa1Id'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas/{{reservaPendienteId}}"
+          }
+        },
+        {
+          "name": "Crear reserva R2 - para completar (Beto/M2/mediodia)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('reservaCompletadaId', r.reservaId);",
+                  "pm.test('Estado PENDIENTE', () => pm.expect(r.estado).to.eql('PENDIENTE'));",
+                  "pm.test('Cliente Beto', () => pm.expect(r.clienteId).to.eql(Number(pm.collectionVariables.get('betoClienteId'))));",
+                  "pm.test('Guarda reservaCompletadaId', () => pm.expect(r.reservaId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"clienteId\":{{betoClienteId}},\"mesaId\":{{mesa2Id}},\"turnoId\":{{turnoMediodiaId}},\"cantidadPersonas\":2,\"fechaReserva\":\"{{fechaReserva}}\",\"observacion\":\"Reserva R2 COMPLETAR {{demoRunId}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/reservas"
+          }
+        },
+        {
+          "name": "Confirmar reserva R2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Estado CONFIRMADA', () => pm.expect(r.estado).to.eql('CONFIRMADA'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CONFIRMADA\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/reservas/{{reservaCompletadaId}}/estado"
+          }
+        },
+        {
+          "name": "Completar reserva R2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Estado COMPLETADA', () => pm.expect(r.estado).to.eql('COMPLETADA'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"COMPLETADA\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/reservas/{{reservaCompletadaId}}/estado"
+          }
+        },
+        {
+          "name": "Rechazar transicion R2 COMPLETADA -> CANCELADA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CANCELADA\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/reservas/{{reservaCompletadaId}}/estado"
+          }
+        },
+        {
+          "name": "Crear reserva R3 - para cancelar (Carla/M3/noche)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('reservaCanceladaId', r.reservaId);",
+                  "pm.test('Estado PENDIENTE', () => pm.expect(r.estado).to.eql('PENDIENTE'));",
+                  "pm.test('Cliente Carla', () => pm.expect(r.clienteId).to.eql(Number(pm.collectionVariables.get('carlaClienteId'))));",
+                  "pm.test('Guarda reservaCanceladaId', () => pm.expect(r.reservaId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"clienteId\":{{carlaClienteId}},\"mesaId\":{{mesa3Id}},\"turnoId\":{{turnoNocheId}},\"cantidadPersonas\":4,\"fechaReserva\":\"{{fechaReserva}}\",\"observacion\":\"Reserva R3 CANCELAR {{demoRunId}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/reservas"
+          }
+        },
+        {
+          "name": "Cancelar reserva R3",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Estado CANCELADA', () => pm.expect(r.estado).to.eql('CANCELADA'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CANCELADA\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/reservas/{{reservaCanceladaId}}/estado"
+          }
+        },
+        {
+          "name": "Rechazar transicion R3 CANCELADA -> CONFIRMADA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CONFIRMADA\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/reservas/{{reservaCanceladaId}}/estado"
+          }
+        },
+        {
+          "name": "Crear reserva R4 - CONFIRMADA (Ana/M1/noche)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('reservaConfirmadaId', r.reservaId);",
+                  "pm.test('Estado PENDIENTE', () => pm.expect(r.estado).to.eql('PENDIENTE'));",
+                  "pm.test('Cliente Ana', () => pm.expect(r.clienteId).to.eql(Number(pm.collectionVariables.get('anaClienteId'))));",
+                  "pm.test('Guarda reservaConfirmadaId', () => pm.expect(r.reservaId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"clienteId\":{{anaClienteId}},\"mesaId\":{{mesa1Id}},\"turnoId\":{{turnoNocheId}},\"cantidadPersonas\":3,\"fechaReserva\":\"{{fechaReserva}}\",\"observacion\":\"Reserva R4 CONFIRMADA {{demoRunId}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/reservas"
+          }
+        },
+        {
+          "name": "Confirmar reserva R4",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Estado CONFIRMADA', () => pm.expect(r.estado).to.eql('CONFIRMADA'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CONFIRMADA\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/reservas/{{reservaConfirmadaId}}/estado"
+          }
+        },
+        {
+          "name": "Rechazar reserva duplicada activa (M1/mediodia)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"clienteId\":{{betoClienteId}},\"mesaId\":{{mesa1Id}},\"turnoId\":{{turnoMediodiaId}},\"cantidadPersonas\":2,\"fechaReserva\":\"{{fechaReserva}}\",\"observacion\":\"Duplicada {{demoRunId}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/reservas"
+          }
+        },
+        {
+          "name": "Rechazar capacidad excedida (M2/noche, 3 personas)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"clienteId\":{{betoClienteId}},\"mesaId\":{{mesa2Id}},\"turnoId\":{{turnoNocheId}},\"cantidadPersonas\":3,\"fechaReserva\":\"{{fechaReserva}}\",\"observacion\":\"Capacidad excedida {{demoRunId}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/reservas"
+          }
+        },
+        {
+          "name": "Re-reservar cupo liberado R5 (Carla/M3/noche)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('reservaRepuestaId', r.reservaId);",
+                  "pm.test('Estado PENDIENTE', () => pm.expect(r.estado).to.eql('PENDIENTE'));",
+                  "pm.test('Cliente Carla', () => pm.expect(r.clienteId).to.eql(Number(pm.collectionVariables.get('carlaClienteId'))));",
+                  "pm.test('Misma mesa M3', () => pm.expect(r.mesaId).to.eql(Number(pm.collectionVariables.get('mesa3Id'))));",
+                  "pm.test('Mismo turno noche', () => pm.expect(r.turnoId).to.eql(Number(pm.collectionVariables.get('turnoNocheId'))));",
+                  "pm.test('Guarda reservaRepuestaId', () => pm.expect(r.reservaId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"clienteId\":{{carlaClienteId}},\"mesaId\":{{mesa3Id}},\"turnoId\":{{turnoNocheId}},\"cantidadPersonas\":2,\"fechaReserva\":\"{{fechaReserva}}\",\"observacion\":\"Reserva R5 CUPO LIBERADO {{demoRunId}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/reservas"
+          }
+        },
+        {
+          "name": "Filtrar reservas PENDIENTE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('Todas PENDIENTES', () => pm.expect(lista.every(r => r.estado === 'PENDIENTE')).to.be.true);",
+                  "pm.test('Contiene R1', () => pm.expect(lista.some(r => r.reservaId === Number(pm.collectionVariables.get('reservaPendienteId')))).to.be.true);",
+                  "pm.test('Contiene R5', () => pm.expect(lista.some(r => r.reservaId === Number(pm.collectionVariables.get('reservaRepuestaId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas?estado=PENDIENTE"
+          }
+        },
+        {
+          "name": "Filtrar reservas CONFIRMADA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('Todas CONFIRMADAS', () => pm.expect(lista.every(r => r.estado === 'CONFIRMADA')).to.be.true);",
+                  "pm.test('Contiene R4', () => pm.expect(lista.some(r => r.reservaId === Number(pm.collectionVariables.get('reservaConfirmadaId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas?estado=CONFIRMADA"
+          }
+        },
+        {
+          "name": "Filtrar reservas COMPLETADA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('Todas COMPLETADAS', () => pm.expect(lista.every(r => r.estado === 'COMPLETADA')).to.be.true);",
+                  "pm.test('Contiene R2', () => pm.expect(lista.some(r => r.reservaId === Number(pm.collectionVariables.get('reservaCompletadaId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas?estado=COMPLETADA"
+          }
+        },
+        {
+          "name": "Filtrar reservas CANCELADA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('Todas CANCELADAS', () => pm.expect(lista.every(r => r.estado === 'CANCELADA')).to.be.true);",
+                  "pm.test('Contiene R3', () => pm.expect(lista.some(r => r.reservaId === Number(pm.collectionVariables.get('reservaCanceladaId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas?estado=CANCELADA"
+          }
+        },
+        {
+          "name": "Filtrar reservas por cliente Ana",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "const anaId = Number(pm.collectionVariables.get('anaClienteId'));",
+                  "pm.test('Todas de Ana', () => pm.expect(lista.every(r => r.clienteId === anaId)).to.be.true);",
+                  "pm.test('Contiene R1', () => pm.expect(lista.some(r => r.reservaId === Number(pm.collectionVariables.get('reservaPendienteId')))).to.be.true);",
+                  "pm.test('Contiene R4', () => pm.expect(lista.some(r => r.reservaId === Number(pm.collectionVariables.get('reservaConfirmadaId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas?clienteId={{anaClienteId}}"
+          }
+        },
+        {
+          "name": "Filtrar reservas por mesa M3",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "const mesaId = Number(pm.collectionVariables.get('mesa3Id'));",
+                  "pm.test('Todas de M3', () => pm.expect(lista.every(r => r.mesaId === mesaId)).to.be.true);",
+                  "pm.test('Contiene R3', () => pm.expect(lista.some(r => r.reservaId === Number(pm.collectionVariables.get('reservaCanceladaId')))).to.be.true);",
+                  "pm.test('Contiene R5', () => pm.expect(lista.some(r => r.reservaId === Number(pm.collectionVariables.get('reservaRepuestaId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas?mesaId={{mesa3Id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Pedidos abiertos y clientes",
+      "item": [
+        {
+          "name": "Crear pedido O1 - Ana/M1 ABIERTO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.collectionVariables.set('pedidoAnaId', p.pedidoId);",
+                  "pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));",
+                  "pm.test('Cliente Ana', () => pm.expect(p.clienteId).to.eql(Number(pm.collectionVariables.get('anaClienteId'))));",
+                  "pm.test('Mesa M1', () => pm.expect(p.mesaId).to.eql(Number(pm.collectionVariables.get('mesa1Id'))));",
+                  "pm.test('Hora inicio asignada', () => pm.expect(p.horaInicio).to.not.be.null);",
+                  "pm.test('Total cero', () => pm.expect(Number(p.total)).to.eql(0));",
+                  "pm.test('Guarda pedidoAnaId', () => pm.expect(p.pedidoId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa1Id}},\"clienteId\":{{anaClienteId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Consultar pedido O1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));",
+                  "pm.test('Cliente Ana', () => pm.expect(p.clienteId).to.eql(Number(pm.collectionVariables.get('anaClienteId'))));",
+                  "pm.test('Sin comandas', () => pm.expect(p.comandas).to.be.an('array').that.is.empty);",
+                  "pm.test('Total cero', () => pm.expect(Number(p.total)).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoAnaId}}"
+          }
+        },
+        {
+          "name": "Crear pedido O2 - Beto/M2 ABIERTO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.collectionVariables.set('pedidoBetoId', p.pedidoId);",
+                  "pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));",
+                  "pm.test('Cliente Beto', () => pm.expect(p.clienteId).to.eql(Number(pm.collectionVariables.get('betoClienteId'))));",
+                  "pm.test('Mesa M2', () => pm.expect(p.mesaId).to.eql(Number(pm.collectionVariables.get('mesa2Id'))));",
+                  "pm.test('Guarda pedidoBetoId', () => pm.expect(p.pedidoId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa2Id}},\"clienteId\":{{betoClienteId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Crear pedido O3 - Carla/M3 ABIERTO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.collectionVariables.set('pedidoCarlaId', p.pedidoId);",
+                  "pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));",
+                  "pm.test('Cliente Carla', () => pm.expect(p.clienteId).to.eql(Number(pm.collectionVariables.get('carlaClienteId'))));",
+                  "pm.test('Mesa M3', () => pm.expect(p.mesaId).to.eql(Number(pm.collectionVariables.get('mesa3Id'))));",
+                  "pm.test('Guarda pedidoCarlaId', () => pm.expect(p.pedidoId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa3Id}},\"clienteId\":{{carlaClienteId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Crear pedido O4 - sin cliente/M4 ABIERTO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.collectionVariables.set('pedidoSinClienteId', p.pedidoId);",
+                  "pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));",
+                  "pm.test('Sin cliente', () => pm.expect(p.clienteId).to.be.null);",
+                  "pm.test('Mesa M4', () => pm.expect(p.mesaId).to.eql(Number(pm.collectionVariables.get('mesa4Id'))));",
+                  "pm.test('Guarda pedidoSinClienteId', () => pm.expect(p.pedidoId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa4Id}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Crear pedido O5 - Ana/M4 para reasignar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.collectionVariables.set('pedidoReasignadoId', p.pedidoId);",
+                  "pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));",
+                  "pm.test('Cliente Ana', () => pm.expect(p.clienteId).to.eql(Number(pm.collectionVariables.get('anaClienteId'))));",
+                  "pm.test('Guarda pedidoReasignadoId', () => pm.expect(p.pedidoId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa4Id}},\"clienteId\":{{anaClienteId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Reasignar pedido O5 a Carla",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('Sigue ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));",
+                  "pm.test('Cliente Carla', () => pm.expect(p.clienteId).to.eql(Number(pm.collectionVariables.get('carlaClienteId'))));",
+                  "pm.test('Mesa M4', () => pm.expect(p.mesaId).to.eql(Number(pm.collectionVariables.get('mesa4Id'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa4Id}},\"clienteId\":{{carlaClienteId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoReasignadoId}}"
+          }
+        },
+        {
+          "name": "Consultar pedido O5 reasignado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));",
+                  "pm.test('Cliente Carla', () => pm.expect(p.clienteId).to.eql(Number(pm.collectionVariables.get('carlaClienteId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoReasignadoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Estados de pedido",
+      "item": [
+        {
+          "name": "Crear pedido O6 - Ana/M4 para cerrar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.collectionVariables.set('pedidoCerradoId', p.pedidoId);",
+                  "pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));",
+                  "pm.test('Cliente Ana', () => pm.expect(p.clienteId).to.eql(Number(pm.collectionVariables.get('anaClienteId'))));",
+                  "pm.test('Guarda pedidoCerradoId', () => pm.expect(p.pedidoId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa4Id}},\"clienteId\":{{anaClienteId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Cerrar pedido O6",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('Estado CERRADO', () => pm.expect(p.estado).to.eql('CERRADO'));",
+                  "pm.test('Hora fin asignada', () => pm.expect(p.horaFin).to.not.be.null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CERRADO\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoCerradoId}}/estado"
+          }
+        },
+        {
+          "name": "Rechazar reapertura de O6",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"ABIERTO\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoCerradoId}}/estado"
+          }
+        },
+        {
+          "name": "Crear pedido O7 - Beto/M4 para cancelar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.collectionVariables.set('pedidoCanceladoId', p.pedidoId);",
+                  "pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));",
+                  "pm.test('Cliente Beto', () => pm.expect(p.clienteId).to.eql(Number(pm.collectionVariables.get('betoClienteId'))));",
+                  "pm.test('Guarda pedidoCanceladoId', () => pm.expect(p.pedidoId).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mesaId\":{{mesa4Id}},\"clienteId\":{{betoClienteId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Cancelar pedido O7",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('Estado CANCELADO', () => pm.expect(p.estado).to.eql('CANCELADO'));",
+                  "pm.test('Hora fin asignada', () => pm.expect(p.horaFin).to.not.be.null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CANCELADO\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoCanceladoId}}/estado"
+          }
+        },
+        {
+          "name": "Rechazar transicion O7 CANCELADO -> CERRADO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CERRADO\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoCanceladoId}}/estado"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Verificacion final",
+      "item": [
+        {
+          "name": "Filtrar pedidos ABIERTO final",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('Todos ABIERTOS', () => pm.expect(lista.every(p => p.estado === 'ABIERTO')).to.be.true);",
+                  "pm.test('Contiene O1', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoAnaId')))).to.be.true);",
+                  "pm.test('Contiene O2', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoBetoId')))).to.be.true);",
+                  "pm.test('Contiene O3', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoCarlaId')))).to.be.true);",
+                  "pm.test('Contiene O4', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoSinClienteId')))).to.be.true);",
+                  "pm.test('Contiene O5', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoReasignadoId')))).to.be.true);",
+                  "pm.test('No contiene O6', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoCerradoId')))).to.be.false);",
+                  "pm.test('No contiene O7', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoCanceladoId')))).to.be.false);",
+                  "const o4 = lista.find(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoSinClienteId')));",
+                  "pm.test('O4 sigue sin cliente', () => pm.expect(o4.clienteId).to.be.null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos?estado=ABIERTO"
+          }
+        },
+        {
+          "name": "Filtrar pedidos CERRADO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('Todos CERRADOS', () => pm.expect(lista.every(p => p.estado === 'CERRADO')).to.be.true);",
+                  "pm.test('Contiene O6', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoCerradoId')))).to.be.true);",
+                  "pm.test('No contiene O7', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoCanceladoId')))).to.be.false);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos?estado=CERRADO"
+          }
+        },
+        {
+          "name": "Filtrar pedidos CANCELADO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('Todos CANCELADOS', () => pm.expect(lista.every(p => p.estado === 'CANCELADO')).to.be.true);",
+                  "pm.test('Contiene O7', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoCanceladoId')))).to.be.true);",
+                  "pm.test('No contiene O6', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoCerradoId')))).to.be.false);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos?estado=CANCELADO"
+          }
+        },
+        {
+          "name": "Filtrar pedidos por cliente Ana final",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "const anaId = Number(pm.collectionVariables.get('anaClienteId'));",
+                  "pm.test('Todos de Ana', () => pm.expect(lista.every(p => p.clienteId === anaId)).to.be.true);",
+                  "pm.test('Contiene O1', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoAnaId')))).to.be.true);",
+                  "pm.test('Contiene O6', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoCerradoId')))).to.be.true);",
+                  "pm.test('No contiene O5 reasignado', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoReasignadoId')))).to.be.false);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos?clienteId={{anaClienteId}}"
+          }
+        },
+        {
+          "name": "Filtrar pedidos por cliente Beto final",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "const betoId = Number(pm.collectionVariables.get('betoClienteId'));",
+                  "pm.test('Todos de Beto', () => pm.expect(lista.every(p => p.clienteId === betoId)).to.be.true);",
+                  "pm.test('Contiene O2', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoBetoId')))).to.be.true);",
+                  "pm.test('Contiene O7', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoCanceladoId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos?clienteId={{betoClienteId}}"
+          }
+        },
+        {
+          "name": "Filtrar pedidos por cliente Carla final",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "const carlaId = Number(pm.collectionVariables.get('carlaClienteId'));",
+                  "pm.test('Todos de Carla', () => pm.expect(lista.every(p => p.clienteId === carlaId)).to.be.true);",
+                  "pm.test('Contiene O3', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoCarlaId')))).to.be.true);",
+                  "pm.test('Contiene O5', () => pm.expect(lista.some(p => p.pedidoId === Number(pm.collectionVariables.get('pedidoReasignadoId')))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos?clienteId={{carlaClienteId}}"
+          }
+        },
+        {
+          "name": "Consultar pedido O1 final",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('Sigue ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));",
+                  "pm.test('Cliente Ana', () => pm.expect(p.clienteId).to.eql(Number(pm.collectionVariables.get('anaClienteId'))));",
+                  "pm.test('Mesa M1', () => pm.expect(p.mesaId).to.eql(Number(pm.collectionVariables.get('mesa1Id'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoAnaId}}"
+          }
+        },
+        {
+          "name": "Consultar reserva R1 final",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Sigue PENDIENTE', () => pm.expect(r.estado).to.eql('PENDIENTE'));",
+                  "pm.test('Cliente Ana', () => pm.expect(r.clienteId).to.eql(Number(pm.collectionVariables.get('anaClienteId'))));",
+                  "pm.test('Mesa M1', () => pm.expect(r.mesaId).to.eql(Number(pm.collectionVariables.get('mesa1Id'))));",
+                  "pm.test('Fecha correcta', () => pm.expect(r.fechaReserva).to.eql(pm.collectionVariables.get('fechaReserva')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservas/{{reservaPendienteId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

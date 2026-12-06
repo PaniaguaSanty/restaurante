@@ -7,6 +7,7 @@ import com.siede.cliente.dto.ClienteResponseDTO;
 import com.siede.cliente.entity.Cliente;
 import com.siede.cliente.mapper.ClienteMapper;
 import com.siede.cliente.repository.ClienteRepository;
+import com.siede.pedido.repository.PedidoRepository;
 import com.siede.reserva.repository.ReservaRepository;
 import com.siede.shared.exception.ConflictException;
 import com.siede.shared.exception.ResourceNotFoundException;
@@ -22,6 +23,7 @@ public class ClienteService {
 
     private final ClienteRepository repository;
     private final ReservaRepository reservaRepository;
+    private final PedidoRepository pedidoRepository;
     private final ClienteMapper mapper;
 
     @Transactional
@@ -51,6 +53,9 @@ public class ClienteService {
         Cliente cliente = getById(id);
         if (reservaRepository.existsByCliente_Id(id)) {
             throw new ConflictException("No se puede eliminar el cliente porque tiene reservas asociadas");
+        }
+        if (pedidoRepository.existsByCliente_Id(id)) {
+            throw new ConflictException("No se puede eliminar el cliente porque tiene pedidos asociados");
         }
         repository.delete(cliente);
     }

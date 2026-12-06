@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/clientes"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"nombre":"PC-CLI-{{pcRunId}}","telefono":"555-{{pcRunId}}","email":"pc-{{pcRunId}}@test.com"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const c = pm.response.json();
+      pm.collectionVariables.set('clienteId', c.clienteId);
+      pm.test('Guarda clienteId', () => pm.expect(c.clienteId).to.be.a('number'));
+    language: text/javascript
+order: 9000

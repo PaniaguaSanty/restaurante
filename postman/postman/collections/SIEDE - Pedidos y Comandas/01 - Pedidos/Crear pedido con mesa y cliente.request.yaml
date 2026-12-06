@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"mesaId":{{mesa1Id}},"clienteId":{{clienteId}}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const p = pm.response.json();
+      pm.collectionVariables.set('pedidoId', p.pedidoId);
+      pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));
+      pm.test('Mesa correcta', () => pm.expect(p.mesaId).to.eql(Number(pm.collectionVariables.get('mesa1Id'))));
+      pm.test('Cliente correcto', () => pm.expect(p.clienteId).to.eql(Number(pm.collectionVariables.get('clienteId'))));
+      pm.test('Hora inicio asignada', () => pm.expect(p.horaInicio).to.not.be.null);
+      pm.test('Fecha creacion asignada', () => pm.expect(p.fechaCreacion).to.not.be.null);
+      pm.test('Total cero', () => pm.expect(Number(p.total)).to.eql(0));
+    language: text/javascript
+order: 1000

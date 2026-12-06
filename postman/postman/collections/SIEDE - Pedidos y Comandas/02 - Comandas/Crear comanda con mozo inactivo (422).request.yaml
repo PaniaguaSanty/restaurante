@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos/{{pedidoId}}/comandas"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"empleadoId":{{mozoInactivoId}},"items":[{"productoId":{{producto1Id}},"cantidad":1}]}'
+scripts:
+  - type: afterResponse
+    code: pm.test('Status 422', () => pm.response.to.have.status(422));
+    language: text/javascript
+order: 9000

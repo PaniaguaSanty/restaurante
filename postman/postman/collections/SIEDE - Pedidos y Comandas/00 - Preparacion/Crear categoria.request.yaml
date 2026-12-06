@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/categorias"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"nombre":"PC-CAT-{{pcRunId}}","descripcion":"Categoria Postman"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const c = pm.response.json();
+      pm.collectionVariables.set('categoriaId', c.categoriaId);
+      pm.test('Guarda categoriaId', () => pm.expect(c.categoriaId).to.be.a('number'));
+    language: text/javascript
+order: 2000

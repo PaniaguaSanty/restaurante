@@ -8,6 +8,7 @@ import com.siede.empleado.entity.Empleado;
 import com.siede.empleado.entity.EmpleadoRol;
 import com.siede.empleado.mapper.EmpleadoMapper;
 import com.siede.empleado.repository.EmpleadoRepository;
+import com.siede.comanda.repository.ComandaRepository;
 import com.siede.rol.entity.Rol;
 import com.siede.rol.repository.RolRepository;
 import com.siede.shared.exception.ConflictException;
@@ -24,6 +25,7 @@ public class EmpleadoService {
 
     private final EmpleadoRepository repository;
     private final RolRepository rolRepository;
+    private final ComandaRepository comandaRepository;
     private final EmpleadoMapper mapper;
 
     @Transactional
@@ -61,6 +63,9 @@ public class EmpleadoService {
     @Transactional
     public void delete(Long id) {
         Empleado empleado = getById(id);
+        if (comandaRepository.existsByMozo_Id(id)) {
+            throw new ConflictException("No se puede eliminar el empleado porque tiene comandas asociadas");
+        }
         repository.delete(empleado);
     }
 

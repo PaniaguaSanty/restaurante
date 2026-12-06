@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/api/comandas/{{comandaId}}/items/{{producto1Id}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: pm.test('Status 409', () => pm.response.to.have.status(409));
+    language: text/javascript
+order: 7000

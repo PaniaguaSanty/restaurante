@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos/{{pedidoBloqueoId}}/comandas"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"empleadoId":{{mozoId}},"items":[{"productoId":{{producto1Id}},"cantidad":1}]}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const c = pm.response.json();
+      pm.collectionVariables.set('comandaBloqueoId', c.comandaId);
+      pm.test('Un item', () => pm.expect(c.items).to.be.an('array').with.lengthOf(1));
+    language: text/javascript
+order: 2000

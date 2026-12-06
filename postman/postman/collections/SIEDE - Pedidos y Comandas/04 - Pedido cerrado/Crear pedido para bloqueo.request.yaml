@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"mesaId":{{mesa1Id}}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const p = pm.response.json();
+      pm.collectionVariables.set('pedidoBloqueoId', p.pedidoId);
+      pm.test('Estado ABIERTO', () => pm.expect(p.estado).to.eql('ABIERTO'));
+    language: text/javascript
+order: 1000

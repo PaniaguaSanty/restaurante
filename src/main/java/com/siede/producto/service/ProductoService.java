@@ -11,6 +11,7 @@ import com.siede.producto.dto.ProductoResponseDTO;
 import com.siede.producto.entity.Producto;
 import com.siede.producto.mapper.ProductoMapper;
 import com.siede.producto.repository.ProductoRepository;
+import com.siede.comanda.repository.ComandaProductoRepository;
 import com.siede.promocion.repository.PromocionProductoRepository;
 import com.siede.shared.exception.ConflictException;
 import com.siede.shared.exception.ResourceNotFoundException;
@@ -28,6 +29,7 @@ public class ProductoService {
     private final CategoriaProductoRepository categoriaRepository;
     private final InventarioRepository inventarioRepository;
     private final PromocionProductoRepository promocionProductoRepository;
+    private final ComandaProductoRepository comandaProductoRepository;
     private final ProductoMapper mapper;
 
     @Transactional
@@ -72,6 +74,9 @@ public class ProductoService {
         Producto producto = getById(id);
         if (promocionProductoRepository.countByProductoId(id) > 0) {
             throw new ConflictException("No se puede eliminar el producto porque esta incluido en una promocion");
+        }
+        if (comandaProductoRepository.existsByProducto_Id(id)) {
+            throw new ConflictException("No se puede eliminar el producto porque esta incluido en una comanda");
         }
         repository.delete(producto);
     }
